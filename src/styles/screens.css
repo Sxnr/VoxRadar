@@ -133,6 +133,81 @@
   flex: 1 1 auto;
 }
 
+/* Ayuda (M3): botón "?" en la esquina libre del panel del radar */
+.btn-help {
+  position: absolute;
+  top: var(--gap-2);
+  right: var(--gap-2);
+  z-index: 1;
+  width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--radar-text);
+  background: var(--radar-bg);
+  color: var(--radar-text);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.btn-help:hover {
+  background: var(--radar-ring);
+}
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 36, 51, 0.72);
+  animation: fade-in var(--duration-normal) var(--ease-out);
+}
+
+.help-card {
+  width: min(100%, 480px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--gap-3);
+  padding: var(--gap-3);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: pop-in var(--duration-normal) var(--ease-out);
+}
+
+:root[data-contrast='alto'] .help-card {
+  border: 2px solid var(--ink);
+}
+
+.help-title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+
+.help-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gap-2);
+}
+
+.help-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--gap-2);
+  align-items: start;
+}
+
+.help-step + .help-step {
+  padding-top: var(--gap-2);
+  border-top: 1px solid var(--line);
+}
+
 /* Indicador de escucha (M2): ícono + texto; el borde cambia de continuo a punteado */
 .radar-controls > .listening {
   flex: 0 0 auto;

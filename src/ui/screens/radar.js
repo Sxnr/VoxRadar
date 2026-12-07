@@ -7,6 +7,7 @@ import { icons } from '../icons.js';
 import { createRadarView } from '../components/radar-view.js';
 import { createTurnIndicator } from '../components/turn-indicator.js';
 import { createCaptions } from '../components/captions.js';
+import { createHelpPanel } from '../components/help-panel.js';
 import { createListeningIndicator, listeningState } from '../components/listening-indicator.js';
 import {
   activeSpeakerIdsAt,
@@ -70,6 +71,22 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
   const captions = createCaptions();
   const now = createNowSpeaking();
   const endSlot = h('div', {});
+  const helpBtn = h('button', { type: 'button', className: 'btn btn-help', 'aria-label': 'Cómo funciona', 'aria-haspopup': 'dialog', onClick: () => openHelp() }, h('span', { 'aria-hidden': 'true', text: '?' }));
+  let help = null;
+
+  function closeHelp() {
+    if (!help) return;
+    help.element.remove();
+    help = null;
+    helpBtn.focus({ preventScroll: true });
+  }
+
+  function openHelp() {
+    if (help) return;
+    help = createHelpPanel({ onClose: closeHelp });
+    element.append(help.element);
+    help.focus.focus();
+  }
   const missedBtn = h('button', { type: 'button', className: 'btn btn-primary btn-xl btn-missed', onClick: () => navigate('/perdi') }, icons.history(), '¿Qué me perdí?');
 
   const element = h(
@@ -82,7 +99,7 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
       h('div', { className: 'radar-controls' }, listening.element, playback.element, homeBtn, settingsBtn),
     ),
     turn.element,
-    h('div', { className: 'radar-stage' }, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),
+    h('div', { className: 'radar-stage' }, helpBtn, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),
     endSlot,
     captions.element,
     h('div', { className: 'dock' }, missedBtn),
