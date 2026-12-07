@@ -1,5 +1,5 @@
 /* Service worker: guarda la app para que funcione sin conexión (PWA). */
-const CACHE = 'voxradar-v2';
+const CACHE = 'voxradar-v3';
 
 const APP_SHELL = [
   './',
@@ -26,6 +26,9 @@ const APP_SHELL = [
   './src/ui/components/radar-view.js',
   './src/ui/components/turn-indicator.js',
   './src/ui/components/captions.js',
+  './src/ui/components/listening-indicator.js',
+  './src/ui/components/help-panel.js',
+  './src/ui/help-copy.js',
   './src/ui/screens/home.js',
   './src/ui/screens/radar.js',
   './src/ui/screens/rename.js',
