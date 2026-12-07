@@ -7,6 +7,7 @@ import { icons } from '../icons.js';
 import { createRadarView } from '../components/radar-view.js';
 import { createTurnIndicator } from '../components/turn-indicator.js';
 import { createCaptions } from '../components/captions.js';
+import { createListeningIndicator, listeningState } from '../components/listening-indicator.js';
 import {
   activeSpeakerIdsAt,
   primarySpeakerAt,
@@ -59,6 +60,7 @@ function createEndBanner(actions, stats) {
 export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announce }) {
   const clock = h('span', { className: 'clock' });
   const playback = createPlayback(actions);
+  const listening = createListeningIndicator();
   const goHome = () => navigate('/inicio');
   const brand = h('button', { type: 'button', className: 'brand brand-link', 'aria-label': 'VoxRadar, ir al inicio', onClick: goHome }, 'VoxRadar');
   const homeBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: goHome }, icons.home(), 'Inicio');
@@ -77,7 +79,7 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
       'header',
       { className: 'radar-top' },
       h('div', { className: 'radar-top-row' }, brand, clock),
-      h('nav', { className: 'radar-controls', 'aria-label': 'Controles de la demostración' }, playback.element, homeBtn, settingsBtn),
+      h('div', { className: 'radar-controls' }, listening.element, playback.element, homeBtn, settingsBtn),
     ),
     turn.element,
     h('div', { className: 'radar-stage' }, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),
@@ -96,6 +98,7 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
     const primary = meeting.speakers.find((sp) => sp.id === primaryId) ?? null;
     setText(clock, `${formatClock(t)} · demostración`);
     playback.update(state.playing);
+    listening.update(listeningState({ playing: state.playing, over: isMeetingOver(meeting, t) }));
     radar.update({ primaryId, activeIds: activeSpeakerIdsAt(meeting, t), labelOf: labelFor });
     turn.update({ turn: turnStateAt(meeting, t), alertArmed: state.alertArmed });
     now.update(primary, primary ? labelFor(primary.id) : '');

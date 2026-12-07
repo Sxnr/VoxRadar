@@ -59,3 +59,35 @@ describe('M1 · Volver al inicio (PH1, heurística 3)', () => {
     await context.close();
   });
 });
+
+describe('M2 · Indicador de escucha (PH3, heurística 1)', () => {
+  test('dice "Escuchando" y cambia a "En pausa" al pausar, con ícono y texto', async () => {
+    const { page, context } = await openPage(env.browser, '?t=14#/radar');
+    const status = page.locator('.listening');
+    assert.equal(await status.getAttribute('role'), 'status');
+    assert.equal((await status.textContent()).trim(), 'Escuchando');
+    assert.equal(await status.locator('svg').count(), 1);
+    await page.getByRole('button', { name: 'Pausar demo' }).click();
+    assert.equal((await status.textContent()).trim(), 'En pausa');
+    assert.equal(await status.getAttribute('data-state'), 'pausa');
+    await page.getByRole('button', { name: 'Reanudar' }).click();
+    assert.equal((await status.textContent()).trim(), 'Escuchando');
+    await context.close();
+  });
+
+  test('no tapa el radar ni los controles a 360 px', async () => {
+    const { page, context } = await openPage(env.browser, '?t=14&congelar=1#/radar', { width: 360, height: 780 });
+    await page.waitForSelector('.listening');
+    const overlaps = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const a = box(document.querySelector('.listening'));
+      const others = [...document.querySelectorAll('.radar-top button, .radar-stage')];
+      return others.filter((el) => {
+        const b = box(el);
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      }).length;
+    });
+    assert.equal(overlaps, 0);
+    await context.close();
+  });
+});

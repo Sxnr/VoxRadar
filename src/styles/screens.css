@@ -133,6 +133,46 @@
   flex: 1 1 auto;
 }
 
+/* Indicador de escucha (M2): ícono + texto; el borde cambia de continuo a punteado */
+.radar-controls > .listening {
+  flex: 0 0 auto;
+}
+
+.listening {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+  min-height: 40px;
+  padding: 0 var(--gap-3) 0 var(--gap-2);
+  border: 2px solid var(--radar-bg);
+  border-radius: 999px;
+  background: var(--radar-bg);
+  color: var(--radar-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.listening-icon {
+  display: inline-flex;
+}
+
+.listening[data-state='escuchando'] .listening-icon {
+  color: var(--accent);
+}
+
+.listening[data-state='pausa'],
+.listening[data-state='terminada'] {
+  background: var(--paper-sunk);
+  color: var(--ink);
+  border-color: var(--ink-soft);
+  border-style: dashed;
+}
+
+:root[data-contrast='alto'] .listening {
+  border-color: var(--ink);
+}
+
 /* "VoxRadar" lleva al inicio: se ve como la marca, pero es un botón de 48 px de alto */
 .brand-link {
   min-height: var(--tap);
