@@ -36,7 +36,7 @@ function createNowSpeaking() {
 function createPlayback(actions) {
   const text = h('span', {});
   const iconSlot = h('span', { className: 'btn-icon-slot' });
-  const button = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: () => actions.togglePlay() }, iconSlot, text);
+  const button = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-playback', onClick: () => actions.togglePlay() }, iconSlot, text);
   let lastPlaying = null;
   return {
     element: button,
@@ -64,8 +64,8 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
   const listening = createListeningIndicator();
   const goHome = () => navigate('/inicio');
   const brand = h('button', { type: 'button', className: 'brand brand-link', 'aria-label': 'VoxRadar, ir al inicio', onClick: goHome }, 'VoxRadar');
-  const homeBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: goHome }, icons.home(), 'Inicio');
-  const settingsBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: () => navigate('/ajustes') }, icons.settings(), 'Ajustes');
+  const homeBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-home', onClick: goHome }, icons.home(), 'Inicio');
+  const settingsBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-settings', onClick: () => navigate('/ajustes') }, icons.settings(), 'Ajustes');
   const radar = createRadarView({ meeting, onSelect: (id) => navigate(`/nombre/${id}`) });
   const turn = createTurnIndicator({ onToggleAlert: () => actions.toggleAlert() });
   const captions = createCaptions();
@@ -95,8 +95,12 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
     h(
       'header',
       { className: 'radar-top' },
-      h('div', { className: 'radar-top-row' }, brand, clock),
-      h('div', { className: 'radar-controls' }, listening.element, playback.element, homeBtn, settingsBtn),
+      brand,
+      clock,
+      listening.element,
+      playback.element,
+      homeBtn,
+      settingsBtn,
     ),
     turn.element,
     h('div', { className: 'radar-stage' }, helpBtn, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),

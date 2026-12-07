@@ -116,22 +116,36 @@
 
 /* ---------- Pantalla 2 · Radar ---------- */
 .radar-top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-2);
-}
-
-.radar-top-row,
-.radar-controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'brand clock'
+    'status pause'
+    'home settings';
   align-items: center;
   gap: var(--gap-2);
-  flex-wrap: wrap;
 }
 
-.radar-controls > * {
-  flex: 1 1 auto;
+/* Desde 480 px: marca, tiempo y estado arriba; los tres botones abajo */
+@media (min-width: 480px) {
+  .radar-top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'brand clock status'
+      'pause home settings';
+  }
+
+  .radar-top .listening {
+    justify-self: end;
+  }
 }
+
+.radar-top .brand-link { grid-area: brand; justify-self: start; }
+.radar-top .clock { grid-area: clock; }
+.radar-top .listening { grid-area: status; justify-self: start; }
+.radar-top .btn-playback { grid-area: pause; }
+.radar-top .btn-home { grid-area: home; }
+.radar-top .btn-settings { grid-area: settings; }
 
 /* Ayuda (M3): botón "?" en la esquina libre del panel del radar */
 .btn-help {
@@ -209,10 +223,6 @@
 }
 
 /* Indicador de escucha (M2): ícono + texto; el borde cambia de continuo a punteado */
-.radar-controls > .listening {
-  flex: 0 0 auto;
-}
-
 .listening {
   display: inline-flex;
   align-items: center;
@@ -225,7 +235,7 @@
   color: var(--radar-text);
   font-size: var(--text-sm);
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.15;
 }
 
 .listening-icon {
