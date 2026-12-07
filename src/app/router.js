@@ -20,3 +20,12 @@ export function matchRoute(routes, hash) {
   }
   return null;
 }
+
+/**
+ * Destino del botón "Volver" de una pantalla secundaria: la pantalla desde la que se entró.
+ * Si no se sabe (se abrió directo por enlace), vuelve al radar si la reunión ya empezó o al inicio.
+ */
+export function backTarget(fromPath, { t, playing }, currentPath) {
+  if (fromPath && fromPath !== currentPath) return fromPath;
+  return playing || t > 0 ? '/radar' : '/inicio';
+}

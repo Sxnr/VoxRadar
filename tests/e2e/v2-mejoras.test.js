@@ -1,0 +1,61 @@
+/**
+ * Pruebas E2E de las mejoras de la versión 2 (hallazgos de la evaluación heurística).
+ */
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { setup, teardown, openPage } from './helpers.js';
+
+let env;
+before(async () => {
+  env = await setup();
+});
+after(async () => {
+  await teardown(env);
+});
+
+const clockText = (page) => page.locator('.clock').textContent();
+
+describe('M1 · Volver al inicio (PH1, heurística 3)', () => {
+  test('el botón "Inicio" del radar lleva al inicio y pausa la demostración', async () => {
+    const { page, context, errors } = await openPage(env.browser, '?velocidad=10');
+    await page.getByRole('button', { name: 'Escuchar' }).click();
+    await page.waitForFunction(() => !document.querySelector('.clock')?.textContent.startsWith('0:00'));
+    await page.getByRole('button', { name: 'Inicio', exact: true }).click();
+    await page.waitForURL(/#\/inicio$/);
+    await page.getByRole('button', { name: 'Escuchar' }).click();
+    await page.waitForURL(/#\/radar$/);
+    const before = await clockText(page);
+    await page.waitForFunction((b) => document.querySelector('.clock')?.textContent !== b, before);
+    assert.equal(await page.getByRole('button', { name: 'Pausar demo' }).count(), 1);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('la demostración queda en pausa mientras se está en el inicio', async () => {
+    const { page, context } = await openPage(env.browser, '?t=20&velocidad=10#/radar');
+    await page.getByRole('button', { name: 'VoxRadar, ir al inicio' }).click();
+    await page.waitForURL(/#\/inicio$/);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => history.back());
+    await page.waitForURL(/#\/radar$/);
+    const before = await clockText(page);
+    await page.waitForTimeout(600);
+    assert.equal(await clockText(page), before);
+    assert.equal(await page.getByRole('button', { name: 'Reanudar' }).count(), 1);
+    await context.close();
+  });
+
+  test('"Volver" en Ajustes regresa a la pantalla de origen', async () => {
+    const { page, context } = await openPage(env.browser, '?t=20&congelar=1#/inicio');
+    await page.getByRole('button', { name: 'Ajustes (opcional)' }).click();
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.waitForURL(/#\/inicio$/);
+
+    await page.goto(page.url().replace('#/inicio', '#/radar'));
+    await page.getByRole('button', { name: 'Ajustes', exact: true }).click();
+    await page.waitForURL(/#\/ajustes$/);
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.waitForURL(/#\/radar$/);
+    await context.close();
+  });
+});

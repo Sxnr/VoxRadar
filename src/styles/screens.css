@@ -117,9 +117,39 @@
 /* ---------- Pantalla 2 · Radar ---------- */
 .radar-top {
   display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+
+.radar-top-row,
+.radar-controls {
+  display: flex;
   align-items: center;
   gap: var(--gap-2);
   flex-wrap: wrap;
+}
+
+.radar-controls > * {
+  flex: 1 1 auto;
+}
+
+/* "VoxRadar" lleva al inicio: se ve como la marca, pero es un botón de 48 px de alto */
+.brand-link {
+  min-height: var(--tap);
+  margin-left: calc(-1 * var(--gap-1));
+  padding: 0 var(--gap-1);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--duration-fast);
+}
+
+.brand-link:hover {
+  text-decoration-color: currentColor;
 }
 
 .brand {
