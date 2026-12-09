@@ -107,8 +107,8 @@ describe('M3 · Ayuda "Cómo funciona" (PH2, heurística 10)', () => {
     assert.equal(steps.length, 5);
     assert.match(steps[0], /centro de la mesa/);
     assert.match(steps[1], /Escuchar/);
-    assert.match(steps[2], /punto que crece/);
-    assert.match(steps[3], /Turno libre/);
+    assert.match(steps[2], /desde dónde habla cada persona.*punto que crece/);
+    assert.match(steps[3], /Quiero hablar.*pausa para intervenir/);
     assert.match(steps[4], /últimos 2 minutos/);
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Entendido');
     const before = await clockText(page);
