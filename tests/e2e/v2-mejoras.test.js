@@ -142,3 +142,46 @@ describe('M3 · Ayuda "Cómo funciona" (PH2, heurística 10)', () => {
     await context.close();
   });
 });
+
+describe('M4 · "Quiero hablar" más visible (H15)', () => {
+  test('dice "Quiero hablar" con ícono, cambia a "Te aviso en la pausa" y avisa en la pausa', async () => {
+    const { page, context } = await openPage(env.browser, '?t=48&velocidad=4#/radar');
+    const button = page.getByRole('button', { name: 'Quiero hablar' });
+    assert.equal(await button.locator('svg').count(), 1);
+    assert.equal(await button.getAttribute('aria-pressed'), 'false');
+    await button.click();
+    const armed = page.getByRole('button', { name: 'Te aviso en la pausa' });
+    assert.equal(await armed.getAttribute('aria-pressed'), 'true');
+    const dialog = page.getByRole('alertdialog', { name: 'Turno libre' });
+    await dialog.waitFor({ timeout: 8000 });
+    await page.getByRole('button', { name: 'Entendido' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await page.getByRole('button', { name: 'Quiero hablar' }).getAttribute('aria-pressed'), 'false');
+    await context.close();
+  });
+
+  test('tiene más contraste que los demás botones de la barra', async () => {
+    const { page, context } = await openPage(env.browser, '?t=14&congelar=1#/radar');
+    const lum = (c) => {
+      const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a, b) => {
+      const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+      return (x + 0.05) / (y + 0.05);
+    };
+    const colors = await page.evaluate(() => {
+      const page = getComputedStyle(document.body).backgroundColor;
+      const bg = (sel) => getComputedStyle(document.querySelector(sel)).backgroundColor;
+      return { page, want: bg('.btn-want'), others: ['.btn-playback', '.btn-home', '.btn-settings'].map(bg) };
+    });
+    const visible = (c) => (c.startsWith('rgba') && c.endsWith(', 0)') ? colors.page : c);
+    const wantRatio = ratio(visible(colors.want), colors.page);
+    assert.ok(wantRatio >= 4.5, `contraste del botón contra la página: ${wantRatio.toFixed(1)}`);
+    for (const other of colors.others) assert.ok(wantRatio > ratio(visible(other), colors.page));
+    await context.close();
+  });
+});

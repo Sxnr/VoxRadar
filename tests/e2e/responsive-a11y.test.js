@@ -69,7 +69,7 @@ describe('accesibilidad básica', () => {
 
   test('el aviso de turno libre atrapa el foco en su botón', async () => {
     const { page, context } = await openPage(env.browser, '?t=48&velocidad=4#/radar');
-    await page.getByRole('button', { name: 'Avisarme en la pausa' }).click();
+    await page.getByRole('button', { name: 'Quiero hablar' }).click();
     await page.getByRole('alertdialog').waitFor({ timeout: 8000 });
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Entendido');

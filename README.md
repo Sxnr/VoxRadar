@@ -12,7 +12,7 @@ Proyecto de la asignatura *Interacción Humano Computador* — Universidad Mayor
 | --- | --- | --- |
 | **T1.** Identificar quién habla y desde dónde | El radar marca al hablante con un punto más grande, anillo, ondas y su nombre. Se puede tocar un punto para ponerle nombre. | N1, N5 |
 | **T2.** Recuperar lo que me perdí | Botón **"¿Qué me perdí?"**: lo dicho en los últimos 2 minutos, agrupado por hablante. Cada frase se puede ver en grande. | N2, N3 |
-| **T3.** Saber cuándo intervenir | Indicador **"Alguien está hablando" / "Turno libre"** y aviso opcional **"Avisarme en la pausa"** (pantalla y vibración). | N4 |
+| **T3.** Saber cuándo intervenir | Indicador **"Alguien está hablando" / "Turno libre"** y botón **"Quiero hablar"**, que avisa en la próxima pausa (pantalla y vibración). | N4 |
 
 ## Pantallas
 

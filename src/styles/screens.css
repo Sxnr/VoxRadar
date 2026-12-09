@@ -327,6 +327,39 @@
   min-height: 56px;
 }
 
+/* M4 · "Quiero hablar": relleno oscuro (el botón más contrastado de la barra).
+   Activo: cambia el texto a "Te aviso en la pausa", el fondo y el borde (no solo el color). */
+.turn .btn-want {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.turn .btn-want:hover {
+  background: #2d3138;
+}
+
+.turn .btn-want[aria-pressed='true'] {
+  background: var(--speaking-bg);
+  color: var(--speaking-ink);
+  border: 3px solid var(--speaking-ink);
+  box-shadow: inset 0 -4px 0 var(--accent);
+}
+
+:root[data-contrast='alto'] .turn .btn-want {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+:root[data-contrast='alto'] .turn .btn-want[aria-pressed='true'] {
+  background: #000;
+  color: var(--accent);
+  border: 3px dashed var(--accent);
+  box-shadow: none;
+}
+
 .turn-icon {
   display: inline-flex;
 }

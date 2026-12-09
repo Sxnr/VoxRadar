@@ -85,9 +85,9 @@ describe('T3 · Saber cuándo intervenir', () => {
     await context.close();
   });
 
-  test('"Avisarme en la pausa" muestra el aviso de turno libre', async () => {
+  test('"Quiero hablar" muestra el aviso de turno libre', async () => {
     const { page, context } = await openPage(env.browser, '?t=48&velocidad=4#/radar');
-    const toggle = page.getByRole('button', { name: 'Avisarme en la pausa' });
+    const toggle = page.getByRole('button', { name: 'Quiero hablar' });
     await toggle.click();
     assert.equal(await page.locator('.btn-toggle').getAttribute('aria-pressed'), 'true');
     const dialog = page.getByRole('alertdialog', { name: 'Turno libre' });
