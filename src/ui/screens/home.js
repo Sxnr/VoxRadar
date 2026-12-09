@@ -4,6 +4,7 @@
 import { h, s } from '../dom.js';
 import { icons } from '../icons.js';
 import { greetingFor } from '../../core/greeting.js';
+import { HOME_STEPS } from '../help-copy.js';
 
 function emblem() {
   return s(
@@ -51,8 +52,7 @@ export function renderHome({ actions, navigate }) {
     h(
       'ol',
       { className: 'home-steps' },
-      step('1', 'Pon el teléfono al centro de la mesa.', 'Así el radar sabe dónde está cada persona.'),
-      step('2', 'Toca “Escuchar”.', 'El punto que crece es quien está hablando.'),
+      HOME_STEPS.map((item, i) => step(String(i + 1), item.title, item.detail)),
     ),
     start,
     h(

@@ -9,7 +9,7 @@ import { parseDemoParams } from './core/params.js';
 import { createStore } from './app/store.js';
 import { createPersistence } from './app/persistence.js';
 import { createClock } from './app/clock.js';
-import { matchRoute } from './app/router.js';
+import { matchRoute, backTarget } from './app/router.js';
 import { setText } from './ui/dom.js';
 import { renderHome } from './ui/screens/home.js';
 import { renderRadar } from './ui/screens/radar.js';
@@ -123,7 +123,7 @@ const hueOf = (id) => meeting.speakers.find((sp) => sp.id === id)?.hue ?? 'cielo
 const ctxBase = { meeting, store, actions, navigate, labelOf, hueOf, announce };
 
 const routes = [
-  { path: '/inicio', render: renderHome },
+  { path: '/inicio', render: renderHome, pausesDemo: true },
   { path: '/radar', render: renderRadar, autoplay: true },
   { path: '/nombre/:id', render: renderRename },
   { path: '/perdi', render: renderMissed },
@@ -133,6 +133,11 @@ const routes = [
 
 let screen = null;
 let isFirstMount = true;
+let currentPath = null;
+let previousPath = null;
+let hasAutoplayed = false;
+
+const currentHashPath = () => window.location.hash.replace(/^#/, '') || '/';
 
 function mountRoute() {
   const match = matchRoute(routes, window.location.hash);
@@ -140,10 +145,20 @@ function mountRoute() {
     navigate('/inicio');
     return;
   }
-  if (match.route.autoplay && !store.getState().playing && store.getState().t === demo.startMs) {
-    store.setState({ playing: !demo.frozen });
+  const path = currentHashPath();
+  if (path !== currentPath) {
+    previousPath = currentPath;
+    currentPath = path;
   }
-  screen = match.route.render({ ...ctxBase, params: match.params });
+  // El radar arranca la reunión solo la primera vez; después respeta la pausa del usuario.
+  if (match.route.autoplay && !hasAutoplayed) {
+    hasAutoplayed = true;
+    if (!store.getState().playing && store.getState().t === demo.startMs) store.setState({ playing: !demo.frozen });
+  }
+  // Al volver al inicio la demostración se pausa; "Escuchar" la retoma donde quedó.
+  if (match.route.pausesDemo && store.getState().playing) store.setState({ playing: false });
+  const goBack = () => navigate(backTarget(previousPath, store.getState(), currentPath));
+  screen = match.route.render({ ...ctxBase, params: match.params, goBack });
   app.replaceChildren(screen.element);
   screen.update?.(store.getState());
   window.scrollTo(0, 0);

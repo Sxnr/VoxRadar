@@ -24,12 +24,8 @@ function toggleRow({ id, title, help, checked, onChange }) {
   );
 }
 
-export function renderSettings({ store, actions, navigate }) {
+export function renderSettings({ store, actions, goBack }) {
   const element = h('div', { className: 'screen screen-settings' });
-  const goBack = () => {
-    const { t, playing } = store.getState();
-    navigate(playing || t > 0 ? '/radar' : '/inicio');
-  };
 
   function draw() {
     const { settings } = store.getState();

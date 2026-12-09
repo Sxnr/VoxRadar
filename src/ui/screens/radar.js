@@ -7,6 +7,8 @@ import { icons } from '../icons.js';
 import { createRadarView } from '../components/radar-view.js';
 import { createTurnIndicator } from '../components/turn-indicator.js';
 import { createCaptions } from '../components/captions.js';
+import { createHelpPanel } from '../components/help-panel.js';
+import { createListeningIndicator, listeningState } from '../components/listening-indicator.js';
 import {
   activeSpeakerIdsAt,
   primarySpeakerAt,
@@ -34,7 +36,7 @@ function createNowSpeaking() {
 function createPlayback(actions) {
   const text = h('span', {});
   const iconSlot = h('span', { className: 'btn-icon-slot' });
-  const button = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: () => actions.togglePlay() }, iconSlot, text);
+  const button = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-playback', onClick: () => actions.togglePlay() }, iconSlot, text);
   let lastPlaying = null;
   return {
     element: button,
@@ -59,20 +61,49 @@ function createEndBanner(actions, stats) {
 export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announce }) {
   const clock = h('span', { className: 'clock' });
   const playback = createPlayback(actions);
-  const settingsBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact', onClick: () => navigate('/ajustes') }, icons.settings(), 'Ajustes');
+  const listening = createListeningIndicator();
+  const goHome = () => navigate('/inicio');
+  const brand = h('button', { type: 'button', className: 'brand brand-link', 'aria-label': 'VoxRadar, ir al inicio', onClick: goHome }, 'VoxRadar');
+  const homeBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-home', onClick: goHome }, icons.home(), 'Inicio');
+  const settingsBtn = h('button', { type: 'button', className: 'btn btn-ghost btn-compact btn-settings', onClick: () => navigate('/ajustes') }, icons.settings(), 'Ajustes');
   const radar = createRadarView({ meeting, onSelect: (id) => navigate(`/nombre/${id}`) });
   const turn = createTurnIndicator({ onToggleAlert: () => actions.toggleAlert() });
   const captions = createCaptions();
   const now = createNowSpeaking();
   const endSlot = h('div', {});
+  const helpBtn = h('button', { type: 'button', className: 'btn btn-help', 'aria-label': 'Cómo funciona', 'aria-haspopup': 'dialog', onClick: () => openHelp() }, h('span', { 'aria-hidden': 'true', text: '?' }));
+  let help = null;
+
+  function closeHelp() {
+    if (!help) return;
+    help.element.remove();
+    help = null;
+    helpBtn.focus({ preventScroll: true });
+  }
+
+  function openHelp() {
+    if (help) return;
+    help = createHelpPanel({ onClose: closeHelp });
+    element.append(help.element);
+    help.focus.focus();
+  }
   const missedBtn = h('button', { type: 'button', className: 'btn btn-primary btn-xl btn-missed', onClick: () => navigate('/perdi') }, icons.history(), '¿Qué me perdí?');
 
   const element = h(
     'div',
     { className: 'screen screen-radar' },
-    h('header', { className: 'radar-top' }, h('p', { className: 'brand', text: 'VoxRadar' }), clock, playback.element, settingsBtn),
+    h(
+      'header',
+      { className: 'radar-top' },
+      brand,
+      clock,
+      listening.element,
+      playback.element,
+      homeBtn,
+      settingsBtn,
+    ),
     turn.element,
-    h('div', { className: 'radar-stage' }, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),
+    h('div', { className: 'radar-stage' }, helpBtn, radar.element, now.element, h('p', { className: 'radar-hint', text: 'Toca un punto para ponerle nombre.' })),
     endSlot,
     captions.element,
     h('div', { className: 'dock' }, missedBtn),
@@ -88,6 +119,7 @@ export function renderRadar({ meeting, actions, navigate, labelOf, hueOf, announ
     const primary = meeting.speakers.find((sp) => sp.id === primaryId) ?? null;
     setText(clock, `${formatClock(t)} · demostración`);
     playback.update(state.playing);
+    listening.update(listeningState({ playing: state.playing, over: isMeetingOver(meeting, t) }));
     radar.update({ primaryId, activeIds: activeSpeakerIdsAt(meeting, t), labelOf: labelFor });
     turn.update({ turn: turnStateAt(meeting, t), alertArmed: state.alertArmed });
     now.update(primary, primary ? labelFor(primary.id) : '');

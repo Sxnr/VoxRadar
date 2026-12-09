@@ -25,7 +25,7 @@ const SHOTS = [
 async function capturePauseAlert(context) {
   const page = await context.newPage();
   await page.goto(`${BASE}?t=48&velocidad=4#/radar`);
-  await page.getByRole('button', { name: 'Avisarme en la pausa' }).click();
+  await page.getByRole('button', { name: 'Quiero hablar' }).click();
   await page.getByRole('alertdialog').waitFor({ timeout: 8000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: resolve(OUT, '6-turno-libre.png') });

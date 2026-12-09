@@ -116,10 +116,165 @@
 
 /* ---------- Pantalla 2 · Radar ---------- */
 .radar-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'brand clock'
+    'status pause'
+    'home settings';
   align-items: center;
   gap: var(--gap-2);
-  flex-wrap: wrap;
+}
+
+/* Desde 480 px: marca, tiempo y estado arriba; los tres botones abajo */
+@media (min-width: 480px) {
+  .radar-top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'brand clock status'
+      'pause home settings';
+  }
+
+  .radar-top .listening {
+    justify-self: end;
+  }
+}
+
+.radar-top .brand-link { grid-area: brand; justify-self: start; }
+.radar-top .clock { grid-area: clock; }
+.radar-top .listening { grid-area: status; justify-self: start; }
+.radar-top .btn-playback { grid-area: pause; }
+.radar-top .btn-home { grid-area: home; }
+.radar-top .btn-settings { grid-area: settings; }
+
+/* Ayuda (M3): botón "?" en la esquina libre del panel del radar */
+.btn-help {
+  position: absolute;
+  top: var(--gap-2);
+  right: var(--gap-2);
+  z-index: 1;
+  width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--radar-text);
+  background: var(--radar-bg);
+  color: var(--radar-text);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.btn-help:hover {
+  background: var(--radar-ring);
+}
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 36, 51, 0.72);
+  animation: fade-in var(--duration-normal) var(--ease-out);
+}
+
+.help-card {
+  width: min(100%, 480px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--gap-3);
+  padding: var(--gap-3);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: pop-in var(--duration-normal) var(--ease-out);
+}
+
+:root[data-contrast='alto'] .help-card {
+  border: 2px solid var(--ink);
+}
+
+.help-title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+
+.help-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gap-2);
+}
+
+.help-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--gap-2);
+  align-items: start;
+}
+
+.help-step + .help-step {
+  padding-top: var(--gap-2);
+  border-top: 1px solid var(--line);
+}
+
+/* Indicador de escucha (M2): ícono + texto; el borde cambia de continuo a punteado */
+.listening {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+  min-height: 40px;
+  padding: 0 var(--gap-3) 0 var(--gap-2);
+  border: 2px solid var(--radar-bg);
+  border-radius: 999px;
+  background: var(--radar-bg);
+  color: var(--radar-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.listening-icon {
+  display: inline-flex;
+}
+
+.listening[data-state='escuchando'] .listening-icon {
+  color: var(--accent);
+}
+
+.listening[data-state='pausa'],
+.listening[data-state='terminada'] {
+  background: var(--paper-sunk);
+  color: var(--ink);
+  border-color: var(--ink-soft);
+  border-style: dashed;
+}
+
+:root[data-contrast='alto'] .listening {
+  border-color: var(--ink);
+}
+
+/* "VoxRadar" lleva al inicio: se ve como la marca, pero es un botón de 48 px de alto */
+.brand-link {
+  min-height: var(--tap);
+  margin-left: calc(-1 * var(--gap-1));
+  padding: 0 var(--gap-1);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--duration-fast);
+}
+
+.brand-link:hover {
+  text-decoration-color: currentColor;
 }
 
 .brand {
@@ -170,6 +325,39 @@
 .turn .btn-toggle {
   flex: 1 1 9rem;
   min-height: 56px;
+}
+
+/* M4 · "Quiero hablar": relleno oscuro (el botón más contrastado de la barra).
+   Activo: cambia el texto a "Te aviso en la pausa", el fondo y el borde (no solo el color). */
+.turn .btn-want {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.turn .btn-want:hover {
+  background: #2d3138;
+}
+
+.turn .btn-want[aria-pressed='true'] {
+  background: var(--speaking-bg);
+  color: var(--speaking-ink);
+  border: 3px solid var(--speaking-ink);
+  box-shadow: inset 0 -4px 0 var(--accent);
+}
+
+:root[data-contrast='alto'] .turn .btn-want {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+:root[data-contrast='alto'] .turn .btn-want[aria-pressed='true'] {
+  background: #000;
+  color: var(--accent);
+  border: 3px dashed var(--accent);
+  box-shadow: none;
 }
 
 .turn-icon {
